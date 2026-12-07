@@ -78,6 +78,11 @@ If the file does not exist, run first-time setup:
 
 - In-progress Linear issues and open PRs as a unified view, with both links where related.
 - Short status note for each (e.g. "in review", "parked behind X", "deprioritized in favor of X").
+- When last week's recap exists in `{output_dir}`, read its In flight list.
+  For an item that is still in flight and did not move this week, say so
+  plainly ("no movement this week"), with the reason when the ticket gives
+  one. For an item that left the list without being done, say where it
+  went: parked, cancelled or handed over.
 
 ### Reviews
 
