@@ -88,7 +88,8 @@ export async function deliver(html: string, outPath: string, o: { serve?: boolea
     return;
   }
   // The token travels in a custom header: other sites can't send it without a CORS preflight, which
-  // this server never answers. The Host check stops DNS rebinding from reading the page and its token.
+  // this server never answers. The Host check stops DNS rebinding from reading the page and its token:
+  // a rebound request carries the attacker's hostname, so both loopback names are safe to accept.
   const token = crypto.randomUUID();
   const served = html.replace("<body ", `<body data-send-token="${token}" `);
   const server = Bun.serve({
@@ -96,7 +97,7 @@ export async function deliver(html: string, outPath: string, o: { serve?: boolea
     port: 0,
     async fetch(req) {
       const url = new URL(req.url);
-      if (url.hostname !== "127.0.0.1") return new Response("forbidden", { status: 403 });
+      if (url.hostname !== "127.0.0.1" && url.hostname !== "localhost") return new Response("forbidden", { status: 403 });
       if (req.method === "GET" && url.pathname === "/") return new Response(served, { headers: { "content-type": "text/html; charset=utf-8" } });
       if (req.method !== "POST" || url.pathname !== "/send") return new Response("not found", { status: 404 });
       if (req.headers.get("x-dd-token") !== token) return new Response("forbidden", { status: 403 });
